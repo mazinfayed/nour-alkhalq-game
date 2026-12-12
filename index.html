@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>رحلة نور الخلق: لعبة تفاعلية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1F6F5C;--gold:#C9A227;--bg:#FFFCF5;--ink:#26323a;--t1:#2E8B6E;--t2:#A97A1E;--t3:#2F6F99;--t4:#A9573E;--t5:#6B4FA0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:hidden;user-select:none}
+header{background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:5px solid var(--gold);position:sticky;top:0;z-index:5}
+header b{font-size:20px}
+.pill{background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;background:var(--teal);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}
+.hero img{width:230px;border-radius:20px;border:4px solid var(--gold)}
+h1{color:var(--teal);margin:.2em 0;font-size:34px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.st{border-radius:18px;padding:12px;color:#fff;cursor:pointer;position:relative;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .15s}
+.st:hover{transform:translateY(-3px)}
+.st .ic{font-size:42px}
+.st small{opacity:.9}
+.st.locked{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.stamp{position:absolute;top:8px;left:8px;font-size:26px}
+.stars{color:#FFD54A;letter-spacing:2px}
+.panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(0,0,0,.08);margin-top:12px}
+.lv{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.lv .btn{min-width:150px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{height:14px;background:#e9e3d3;border-radius:10px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd54a);width:0;transition:width .3s}
+.q{font-family:"Amiri Quran",serif;font-size:26px;line-height:2.1}
+.cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.card{background:#fff;border:3px solid var(--t1);border-radius:14px;padding:8px 14px;cursor:pointer;transition:transform .12s}
+.card:hover{transform:scale(1.04)}
+.card.ok{background:#E2F2EA;border-color:#2E8B6E;pointer-events:none;opacity:.5}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(8px)}50%{transform:translateX(-8px)}75%{transform:translateX(5px)}}
+.ladder{display:flex;flex-direction:column-reverse;gap:6px;margin:10px auto;max-width:520px}
+.step{background:#f1ecdf;border-radius:10px;padding:6px 12px;min-height:46px;display:flex;align-items:center;gap:8px;transition:background .3s}
+.step.done{background:#E2F2EA;border-right:6px solid #2E8B6E}
+.arena{position:relative;height:430px;background:linear-gradient(#fdf7e6,#f6ecd2);border-radius:18px;overflow:hidden;border:3px solid var(--t2)}
+.fall{position:absolute;top:-60px;background:#fff;border-radius:16px;padding:6px 12px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.15);border:2px solid var(--t2);max-width:200px;text-align:center}
+.tree{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:90px;line-height:1;transition:font-size .3s;pointer-events:none}
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:60px;padding:10px;border:3px dashed var(--t3);border-radius:14px;background:#f3f8fc}
+.slot{min-width:70px;border-bottom:3px solid var(--t3);text-align:center;padding:4px 8px;font-weight:700;color:var(--t3);font-size:20px}
+.word{border-color:var(--t3);font-size:20px;font-weight:700}
+.face{font-size:80px;text-align:center;transition:transform .3s}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{text-align:right;background:#fff;border:3px solid var(--t4);border-radius:14px;padding:10px 14px;font:inherit;cursor:pointer}
+.opt.good{background:#E2F2EA;border-color:#2E8B6E}
+.opt.bad{background:#fbe4e0;border-color:#c0392b}
+.scene{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.scene img{width:200px;border-radius:14px}
+.timer{font-weight:700;color:var(--t5);font-size:22px}
+.end{text-align:center}
+.end .big{font-size:60px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--teal);color:#fff;padding:10px 22px;border-radius:30px;font-weight:700;transition:transform .3s;z-index:20}
+.toast.on{transform:translateX(-50%) translateY(0)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:30}
+footer{text-align:center;color:#777;font-size:14px;padding:18px}
+footer b{color:var(--teal)}
+.passport{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.passport span{width:58px;height:58px;border-radius:50%;border:3px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:28px}
+.passport span.on{border:3px solid var(--gold);background:#fff8e1}
+@media(max-width:600px){h1{font-size:26px}.q{font-size:21px}.arena{height:380px}}
+</style>
+</head>
+<body>
+<header><b>رحلة نور الخلق</b><span class="pill">⭐ <span id="tot">0</span></span></header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<canvas id="cf"></canvas>
+<footer>لعبة تعليمية لوحدة <b>نور الخلق</b>، التربية الإسلامية للصف الثالث الابتدائي<br><b>تصميم: مازن فايد</b></footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), app=$("#app");
+const KEY="nourGame1";
+let S=JSON.parse(localStorage.getItem(KEY)||"{}"); S.stars=S.stars||{};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));$("#tot").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0)};
+save();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* sounds */
+let AC;const tone=(f,d=.15,t="sine",v=.15)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}};
+const good=()=>{tone(660);setTimeout(()=>tone(880),90)}, bad=()=>tone(180,.25,"square",.08), win=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*120));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1500)};
+/* confetti */
+function confetti(){const c=$("#cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*200,r:4+Math.random()*5,c:["#1F6F5C","#C9A227","#A9573E","#2F6F99","#ffd54a"][Math.random()*5|0],v:2+Math.random()*3,s:Math.random()*2-1}));let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=p.s;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(n++<170)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+
+const ST=[
+ {id:1,name:"سُلَّم التلاوة",br:"تلاوة: سورة الانفطار",ic:"📖",col:"var(--t1)",stamp:"🌙",img:"img/stairs.jpg",run:L1},
+ {id:2,name:"شجرة محبتي",br:"عقيدة: أُحِبُّ الرسولَ ﷺ",ic:"🌳",col:"var(--t2)",stamp:"💚",img:"img/tree.jpg",run:L2},
+ {id:3,name:"ابنِ الحديث",br:"حديث: أُحِبُّ الخيرَ للجميع",ic:"🧩",col:"var(--t3)",stamp:"🤝",img:"img/sharing.jpg",run:L3},
+ {id:4,name:"مجلس الجد",br:"أخلاق: تقديرُ الكبير",ic:"👴",col:"var(--t4)",stamp:"🏅",img:"img/majlis.jpg",run:L4},
+ {id:5,name:"تحدي النور",br:"التقويم الختامي للوحدة",ic:"🏆",col:"var(--t5)",stamp:"✨",img:"img/cover.jpg",run:L5}];
+const LV=[["⭐ المستوى الداعم",1],["⭐⭐ المستوى الأساسي",2],["⭐⭐⭐ المستوى المتقدم",3]];
+
+function home(){
+ const unlocked=id=>id<5||[1,2,3,4].every(i=>S.stars[i]);
+ app.innerHTML=`<div class="hero"><img src="img/chars.jpg" alt="نور وأحمد"><div><h1>رحلة نور الخلق</h1><p>مرحبًا! أنا <b>نور</b> وهذا أخي <b>أحمد</b>. هيا نعبر المحطات الخمس، ونجمع النجوم، ونملأ جواز السفر بالأختام.</p><div class="passport">${ST.map(s=>`<span class="${S.stars[s.id]?"on":""}">${S.stars[s.id]?s.stamp:"؟"}</span>`).join("")}</div></div></div>
+ <div class="map">${ST.map(s=>`<div class="st ${unlocked(s.id)?"":"locked"}" style="background:${s.col}" data-id="${s.id}">${S.stars[s.id]?`<span class="stamp">${s.stamp}</span>`:""}<div class="ic">${s.ic}</div><div><b>${s.id}. ${s.name}</b><br><small>${s.br}</small></div><div class="stars">${"★".repeat(S.stars[s.id]||0)}${"☆".repeat(3-(S.stars[s.id]||0))}</div></div>`).join("")}</div>
+ <p style="text-align:center;color:#777;font-size:15px">المحطة الخامسة تُفتح بعد إنهاء المحطات الأربع.</p>`;
+ app.querySelectorAll(".st").forEach(e=>e.onclick=()=>{const s=ST[e.dataset.id-1];if(!unlocked(s.id)){bad();toast("أكمل المحطات الأربع أولًا");return}intro(s)});
+ scrollTo(0,0);
+}
+function intro(s){
+ app.innerHTML=`<div class="panel" style="border-top:8px solid ${s.col}"><div class="scene"><img src="${s.img}" alt=""><div><h2 style="margin:0;color:${s.col}">${s.ic} ${s.name}</h2><p>${s.br}</p><p>اختر المستوى الذي يناسبك، وتستطيع أن تصعد إلى المستوى الأعلى بعد ذلك.</p></div></div>
+ <div class="lv">${LV.map(([t,l])=>`<button class="btn" style="background:${s.col}" data-l="${l}">${t}</button>`).join("")}</div>
+ <div class="lv"><button class="btn ghost" id="back">العودة إلى الخريطة</button></div></div>`;
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{good();s.run(+b.dataset.l,s)});$("#back").onclick=home;
+}
+function finish(s,lvl,score,total){
+ const pct=score/total, stars=pct>=.6?lvl:0;
+ if(stars){S.stars[s.id]=Math.max(S.stars[s.id]||0,stars);save();win();confetti()}else bad();
+ app.innerHTML=`<div class="panel end" style="border-top:8px solid ${s.col}"><div class="big">${stars?s.stamp:"💪"}</div><h2>${score} من ${total}</h2>
+ <p>${stars?(pct==1?"ممتاز! قلبك ممتلئ نورًا.":"أحسنت! حصلت على الختم.")+` نلت <b>${"⭐".repeat(stars)}</b>`:"محاولة جيدة! أعد المحاولة لتحصل على الختم."}</p>
+ <div class="lv">${stars&&lvl<3?`<button class="btn" style="background:${s.col}" id="up">جرّب المستوى الأعلى</button>`:""}<button class="btn" style="background:${s.col}" id="again">أعد المحطة</button><button class="btn ghost" id="map">الخريطة</button></div></div>`;
+ if($("#up"))$("#up").onclick=()=>s.run(lvl+1,s);$("#again").onclick=()=>intro(s);$("#map").onclick=home;
+}
+const topbar=(s,txt)=>`<div class="top"><button class="btn ghost" id="quit" style="padding:6px 14px">✕</button><b style="color:${s.col}">${s.ic} ${s.name}</b><span>${txt||""}</span></div>`;
+const bindQuit=()=>$("#quit").onclick=()=>{clearAll();home()};
+let timers=[];const clearAll=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]};
+
+/* 1: Tilawa ladder: order verses */
+const INF=["إِذَا ٱلسَّمَآءُ ٱنفَطَرَتۡ","وَإِذَا ٱلۡكَوَاكِبُ ٱنتَثَرَتۡ","وَإِذَا ٱلۡبِحَارُ فُجِّرَتۡ","وَإِذَا ٱلۡقُبُورُ بُعۡثِرَتۡ","عَلِمَتۡ نَفۡسٞ مَّا قَدَّمَتۡ وَأَخَّرَتۡ","يَـٰٓأَيُّهَا ٱلۡإِنسَٰنُ مَا غَرَّكَ بِرَبِّكَ ٱلۡكَرِيمِ","ٱلَّذِي خَلَقَكَ فَسَوَّىٰكَ فَعَدَلَكَ","فِيٓ أَيِّ صُورَةٖ مَّا شَآءَ رَكَّبَكَ","كَلَّا بَلۡ تُكَذِّبُونَ بِٱلدِّينِ"];
+const nums="١٢٣٤٥٦٧٨٩";
+function L1(lvl,s){
+ const set=lvl==1?INF.slice(0,3):lvl==2?INF.slice(0,5):INF.slice(0,9);
+ let k=0,err=0;
+ app.innerHTML=topbar(s,`<span id="pg">0 / ${set.length}</span>`)+`<div class="panel"><p>اصعد السُّلَّم: اضغط الآيات بترتيبها الصحيح في سورة الانفطار، وكل آية صحيحة درجة إلى الأعلى.</p>
+ <div class="ladder">${set.map((v,i)=>`<div class="step" id="s${i}"><b>${i+1}</b><span class="q" style="font-size:20px"></span></div>`).join("")}</div>
+ <div class="cards">${shuffle(set.map((v,i)=>i)).map(i=>`<div class="card q" data-i="${i}">${set[i]}</div>`).join("")}</div></div>`;
+ bindQuit();
+ app.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+  if(+c.dataset.i===k){good();c.classList.add("ok");const st=$("#s"+k);st.classList.add("done");st.querySelector("span").textContent=set[k]+" ۝"+nums[k];k++;$("#pg").textContent=`${k} / ${set.length}`;if(k===set.length)timers.push(setTimeout(()=>finish(s,lvl,Math.max(set.length-err,0),set.length),700))}
+  else{bad();err++;c.classList.add("shake");setTimeout(()=>c.classList.remove("shake"),400);toast("تذكّر ترتيب الآيات وحاول مرة أخرى")}
+ });
+}
+/* 2: love tree: tap good behaviours */
+const GOODB=["أصلي على النبي ﷺ","أقتدي بأخلاقه ﷺ","أحفظ أحاديثه","أتبع سنته","أستمع إلى سيرته","أصدق في كلامي","أرحم الصغير","أبتسم في وجه أخي"];
+const BADB=["أرفع صوتي على والديّ","أكذب على أصحابي","أنسى الصلاة على النبي ﷺ","أسخر من زميلي","أترك صلاتي"];
+function L2(lvl,s){
+ const dur=30,speed=[1.1,1.6,2.2][lvl-1],every=[1500,1150,850][lvl-1];let sc=0,tot=0,t=dur,lives=3;
+ app.innerHTML=topbar(s,`<span class="timer">⏱ <span id="tm">${dur}</span></span>`)+`<div class="panel"><p>اضغط على الأعمال التي تدل على حبي للنبي ﷺ لتكبر شجرة المحبة، واحذر الأعمال الخاطئة. القلوب: <b id="lv">❤️❤️❤️</b></p>
+ <div class="arena" id="ar"><div class="tree" id="tr">🌱</div></div></div>`;
+ bindQuit();const ar=$("#ar"),trees=["🌱","🌿","🌳","🌳","🌳"];
+ const spawn=()=>{const isG=Math.random()<.62,txt=isG?GOODB[Math.random()*GOODB.length|0]:BADB[Math.random()*BADB.length|0];if(isG)tot++;
+  const e=document.createElement("div");e.className="fall";e.textContent=txt;e.style.right=(5+Math.random()*60)+"%";ar.appendChild(e);let y=-60;
+  const mv=setInterval(()=>{y+=speed*2;e.style.top=y+"px";if(y>ar.clientHeight){clearInterval(mv);e.remove()}},16);timers.push(mv);
+  e.onclick=()=>{clearInterval(mv);if(isG){good();sc++;e.style.background="#E2F2EA";const tr=$("#tr");tr.textContent=trees[Math.min(sc/3|0,4)];tr.style.fontSize=(90+sc*6)+"px"}else{bad();lives--;$("#lv").textContent="❤️".repeat(Math.max(lives,0))+"🤍".repeat(3-Math.max(lives,0));e.style.background="#fbe4e0";if(lives<=0)end()}setTimeout(()=>e.remove(),250);e.onclick=null}};
+ let ended=false;const end=()=>{if(ended)return;ended=true;clearAll();finish(s,lvl,Math.min(sc,10),10)};
+ timers.push(setInterval(spawn,every));spawn();
+ timers.push(setInterval(()=>{t--;$("#tm").textContent=t;if(t<=0)end()},1000));
+}
+/* 3: build the hadith */
+const H1=["لا","يُؤْمِنُ","أَحَدُكُمْ","حَتَّى","يُحِبَّ","لِأَخِيهِ","مَا","يُحِبُّ","لِنَفْسِهِ"];
+function L3(lvl,s){
+ const fixed=lvl==1?[0,1,2,3,6]:[],extra=lvl==3?["يَكْرَهُ","لِجَارِهِ","أَبَدًا"]:[];let k=0,err=0;
+ const need=H1.map((w,i)=>i).filter(i=>!fixed.includes(i));
+ app.innerHTML=topbar(s)+`<div class="panel"><p>قال رسول الله ﷺ: رتّب كلمات الحديث الشريف بالضغط عليها بالترتيب.</p>
+ <div class="slots">${H1.map((w,i)=>`<span class="slot" id="w${i}">${fixed.includes(i)?w:"؟"}</span>`).join("")}</div>
+ <div class="cards">${shuffle(need.map(i=>H1[i]).concat(extra)).map(w=>`<div class="card word">${w}</div>`).join("")}</div>
+ <p style="font-size:14px;color:#777">رواه البخاري (13) ومسلم (45).</p></div>`;
+ bindQuit();
+ app.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+  const i=need[k];if(c.textContent===H1[i]){good();c.classList.add("ok");$("#w"+i).textContent=H1[i];$("#w"+i).style.color="#2E8B6E";k++;
+   if(k===need.length)timers.push(setTimeout(()=>{toast("المسلم يحب لأخيه الخير كما يحبه لنفسه");finish(s,lvl,Math.max(need.length-err,0),need.length)},900))}
+  else{bad();err++;c.classList.add("shake");setTimeout(()=>c.classList.remove("shake"),400)}
+ });
+}
+/* 4: grandpa majlis scenarios */
+const SC=[
+ ["دخل جدّك المجلس وكل المقاعد مشغولة.",["أقوم من مكاني ليجلس جدي","أبقى جالسًا وألعب بجهازي","أنادي أخي ليقوم بدلًا مني","أخرج من المجلس"]],
+ ["جاء جارنا الكبير يحمل أكياسًا ثقيلة.",["أساعده في حمل الأكياس","أتظاهر بأنني لم أره","أضحك على مشيته","أطلب منه أن يسرع"]],
+ ["قدّمت أمي التمر والقهوة للضيوف.",["أبدأ بالكبير في التقديم","آكل أولًا لأنني جائع","أقدّم لأصدقائي فقط","أترك الصحن على الأرض"]],
+ ["جدتك تحدثك عن ذكرياتها.",["أستمع إليها وأنظر إليها باهتمام","أقاطعها لأحكي قصتي","أنشغل بالتلفاز","أقول لها: سمعتها من قبل"]],
+ ["لقيت معلمك الكبير في الممر.",["أبادره بالسلام بأدب","أمرّ دون أن أسلّم","أرفع صوتي بالسلام ساخرًا","أختبئ خلف زملائي"]],
+ ["طلب جدك أن تناوله عصاه.",["أناوله إياها مسرعًا وأقول: تفضل يا جدي","أقول له: خذها بنفسك","أرميها إليه","أتأخر حتى أنهي لعبتي"]]];
+function L4(lvl,s){
+ const nOpt=lvl+1,list=shuffle(SC);let i=0,sc=0;
+ const show=()=>{const [q,o]=list[i],opts=shuffle([o[0]].concat(shuffle(o.slice(1)).slice(0,nOpt-1)));
+  app.innerHTML=topbar(s,`<span>${i+1} / ${list.length}</span>`)+`<div class="panel"><div class="face" id="fc">👴</div><div class="bar"><i style="width:${sc/list.length*100}%"></i></div>
+  <h3 style="color:${s.col}">${q}</h3><p>ماذا تفعل؟</p><div class="opts">${opts.map(t=>`<button class="opt">${t}</button>`).join("")}</div></div>`;
+  bindQuit();
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{app.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+   if(b.textContent===o[0]){good();sc++;b.classList.add("good");$("#fc").textContent="😊";$("#fc").style.transform="scale(1.2)";toast("أحسنت! هكذا نوقّر الكبير")}
+   else{bad();b.classList.add("bad");app.querySelectorAll(".opt").forEach(x=>{if(x.textContent===o[0])x.classList.add("good")});$("#fc").textContent="😔";toast("ليس منا من لم يوقّر كبيرنا")}
+   timers.push(setTimeout(()=>{i++;i<list.length?show():finish(s,lvl,sc,list.length)},1400))})};
+ show();
+}
+/* 5: final timed quiz */
+const FQ=[
+ ["معنى انفطرت:",["انشقّت","أضاءت","سكنت"]],
+ ["الذين يكتبون أعمالنا هم:",["الكرام الكاتبون","الأبرار","الفجار"]],
+ ["ما الذي خلقك فسواك فعدلك؟",["الله الكريم","الشمس","الناس"]],
+ ["أرسل الله النبي ﷺ:",["رحمة للعالمين","لأهل مكة فقط","للأغنياء"]],
+ ["عندما أسمع اسم النبي ﷺ أقول:",["صلى الله عليه وسلم","شكرًا","لا شيء"]],
+ ["حنّ الجذع شوقًا إلى:",["النبي ﷺ","المطر","الشمس"]],
+ ["أكمل: لا يؤمن أحدكم حتى يحب لأخيه ...",["ما يحب لنفسه","ما يكره لنفسه","ما يملك"]],
+ ["من حقوق المسلم على أخيه:",["عيادة المريض","السخرية منه","ترك السلام"]],
+ ["أكمل: ليس منا من لم يرحم صغيرنا و...",["يوقر كبيرنا","يحب أخاه","يصدق كلامه"]],
+ ["أكرم النبي ﷺ الشيخ الكبير:",["أبا قحافة","أبا جهل","أبا لهب"]]];
+function L5(lvl,s){
+ const per=[25,15,10][lvl-1],list=shuffle(FQ);let i=0,sc=0;
+ const show=()=>{clearAll();let t=per;const [q,o]=list[i],opts=shuffle(o);
+  app.innerHTML=topbar(s,`<span class="timer">⏱ <span id="tm">${t}</span></span>`)+`<div class="panel"><div class="bar"><i style="width:${i/list.length*100}%"></i></div><p>السؤال ${i+1} من ${list.length}</p>
+  <h3 style="color:${s.col}">${q}</h3><div class="opts">${opts.map(x=>`<button class="opt" style="border-color:${s.col}">${x}</button>`).join("")}</div></div>`;
+  bindQuit();
+  const next=()=>timers.push(setTimeout(()=>{i++;i<list.length?show():(clearAll(),finish(s,lvl,sc,list.length))},1100));
+  const lock=()=>app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===o[0])x.classList.add("good")});
+  timers.push(setInterval(()=>{t--;const e=$("#tm");if(e)e.textContent=t;if(t<=0){clearAll();bad();lock();toast("انتهى الوقت");next()}},1000));
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{clearAll();if(b.textContent===o[0]){good();sc++}else{bad();b.classList.add("bad")}lock();next()})};
+ show();
+}
+home();
+</script>
+</body>
+</html>
